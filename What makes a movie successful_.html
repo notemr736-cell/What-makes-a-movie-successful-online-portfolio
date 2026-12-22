@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>What makes a movie successful?</title>
+<meta name="claude:search" content="Portfolio page by Ahmed Riad Mohamed explaining a data science project on what makes a movie successful. It walks through the two definitions of success, cleaning the TMDB 5000 dataset, the main findings, two CatBoost models, their results and limits, with sliders to test a film. Styled as a red velvet cinema with curtains, tickets and a film strip.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800&family=Figtree:wght@400;600&display=swap">
+<style>
+:root{color-scheme:dark;--velvet:#8c1027;--deep:#4d0716;--night:#2f030c;--screen:#fff8f0;--ink:#2a0710;--pale:#ffe3e0;--cyan:#7be3ea}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--night);color:#fff;font:17px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.n{font-family:"Big Shoulders Display",Impact,sans-serif;line-height:1.05;margin:0;font-weight:800;text-wrap:balance}
+h2{font-size:clamp(34px,5vw,52px);max-width:22ch}h3{font-size:27px}
+p{margin:0;max-width:62ch}h2+p{margin-top:14px;font-size:19px}
+a{color:inherit;text-underline-offset:4px}
+.band{padding:clamp(44px,6.5vw,84px) max(5vw,16px)}.in{max-width:1120px;margin:auto}
+.light{background:var(--screen);color:var(--ink)}.deep{background:var(--deep)}.velvet{background:var(--velvet)}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:36px 60px;margin-top:34px}
+.small{font-size:15px;margin-top:16px;opacity:.88}
+:focus-visible{outline:3px solid var(--cyan);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+
+<style>
+.hero{overflow:hidden;background:var(--night)}
+.stage{position:relative;container-type:inline-size}
+.stage svg{display:block;width:100%;height:auto}
+.title{position:absolute;left:19.5%;width:61%;top:11%;height:55%;display:grid;align-content:center;text-align:center;color:var(--ink);animation:show .7s .7s backwards}
+.title h1{font-size:7.6cqw;line-height:1}
+.title p{margin:1.6cqw auto 0;font-size:max(15px,1.9cqw);font-weight:600}
+.dl{transform-origin:0 0;animation:open 1.7s cubic-bezier(.6,0,.2,1)}.dr{transform-origin:800px 0;animation:open 1.7s cubic-bezier(.6,0,.2,1)}
+@keyframes open{from{transform:scaleX(2.68)}}@keyframes show{from{opacity:0}}
+@media(max-width:640px){.stage{width:154%;margin-left:-27%}}
+</style>
+<header class="hero"><div class="stage">
+<svg viewBox="0 0 800 400" aria-hidden="true">
+<defs><linearGradient id="c" x1="0" x2="1"><stop offset="0" stop-color="#b3183a"/><stop offset=".55" stop-color="#7a0c20"/><stop offset="1" stop-color="#a5142f"/></linearGradient>
+<linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd9d2" stop-opacity=".5"/><stop offset="1" stop-color="#ffd9d2" stop-opacity="0"/></linearGradient></defs>
+<rect width="800" height="400" fill="#3a0410"/><path d="M150 272H650L800 400H0Z" fill="url(#g)"/>
+<rect x="150" y="34" width="500" height="238" rx="4" fill="#fff8f0"/>
+<g class="dl" id="dl"></g><g class="dr" id="dr"></g>
+<path d="M0 0H800V26Q760 58 720 28Q680 58 640 28Q600 58 560 28Q520 58 480 28Q440 58 400 28Q360 58 320 28Q280 58 240 28Q200 58 160 28Q120 58 80 28Q40 58 0 26Z" fill="#b3183a"/><path d="M0 0H800V9H0Z" fill="#d6365a"/>
+<g id="seats"></g></svg>
+<div class="title"><h1>What makes a movie successful?</h1><p>A data project by Ahmed Riad Mohamed</p></div>
+</div></header>
+
+<section class="band"><div class="in">
+<h2>Earning money and being loved are two different things</h2>
+<p>I studied 4,803 films from the TMDB dataset on Kaggle and trained two models to predict success before a film is released. One looks at money, the other at the audience. The two barely move together: the correlation between a film's rating and its revenue is only 0.13.</p>
+</div></section>
+
+<style>
+.tickets{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:24px;margin-top:34px}
+.ticket{display:grid;grid-template-columns:minmax(0,1fr) 34%;background:var(--velvet);color:#fff;-webkit-mask:radial-gradient(circle 13px at 66% 0,#0000 98%,#000) top/100% 51% no-repeat,radial-gradient(circle 13px at 66% 100%,#0000 98%,#000) bottom/100% 51% no-repeat;mask:radial-gradient(circle 13px at 66% 0,#0000 98%,#000) top/100% 51% no-repeat,radial-gradient(circle 13px at 66% 100%,#0000 98%,#000) bottom/100% 51% no-repeat}
+.ticket>*{padding:26px 22px}.ticket p{margin-top:8px;color:var(--pale)}
+.ticket .n{display:grid;place-items:center;font-size:clamp(58px,8vw,84px);border-left:2px dashed #ffffff80;background:#a5142f;padding:10px}
+</style>
+<section class="band light"><div class="in">
+<h2>Two tickets to success</h2>
+<p>"Successful" is too vague for a computer, so I turned it into two yes-or-no rules.</p>
+<div class="tickets">
+<div class="ticket"><div><h3>Commercial success</h3><p>Worldwide revenue is more than twice the budget.</p></div><div class="n">2×</div></div>
+<div class="ticket"><div><h3>Audience success</h3><p>The TMDB rating is 7 or higher, from at least 100 votes.</p></div><div class="n">7+</div></div>
+</div></div></section>
+
+<style>
+label{display:flex;justify-content:space-between;font-weight:600}output{font-variant-numeric:tabular-nums}
+input{width:100%;height:44px;margin:0 0 10px;accent-color:var(--cyan)}
+.map{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.map div{min-height:112px;padding:14px;border-radius:6px;background:var(--velvet);color:var(--pale)}
+.map b{display:block;font:800 23px/1.1 "Big Shoulders Display",Impact,sans-serif}
+.map .on{background:var(--cyan);color:var(--ink)}
+</style>
+<section class="band deep"><div class="in">
+<h2>Try the rules on a film</h2>
+<div class="cols">
+<div><label for="budget">Budget <output id="ob">$40M</output></label><input id="budget" type="range" min="1" max="300" value="40">
+<label for="revenue">Revenue <output id="or">$95M</output></label><input id="revenue" type="range" min="0" max="1000" step="5" value="95">
+<label for="rating">Rating <output id="ot">6.4</output></label><input id="rating" type="range" min="1" max="10" step="0.1" value="6.4"></div>
+<div class="map" aria-live="polite"><div id="q01"><b>Audience only</b>Loved, but earned too little</div><div id="q11"><b>Both</b>Profitable and well liked</div><div id="q00"><b>Neither</b>Misses both rules</div><div id="q10" class="on"><b>Commercial only</b>Earned well, rated below 7</div></div>
+</div>
+<p class="small">The starting film is a made-up example. This applies the two rules only; it does not run the trained models.</p>
+</div></section>
+
+<style>
+.house{display:grid;grid-template-columns:repeat(20,1fr);gap:clamp(3px,.6vw,7px)}
+.house i{aspect-ratio:1/1.05;border-radius:35% 35% 12% 12%;background:#ecd3cf}.house i.k{background:var(--velvet)}
+.key{margin-top:12px;font-weight:600}
+</style>
+<section class="band light"><div class="in">
+<h2>A budget of $0 is not a cheap film</h2>
+<div class="cols"><div>
+<p>The biggest problem in the data was hidden. 1,037 budgets and 1,427 revenues were written as 0, which really meant "nobody recorded this". Treating them as true would have ruined the results.</p>
+<p style="margin-top:14px">I marked them as missing instead of filling them with averages, because a guessed number would be an invented one. I also removed impossible entries, such as a $1 budget for Modern Times. No film was deleted from the dataset.</p></div>
+<div><div class="house" id="house" role="img" aria-label="100 cinema seats, 67 filled"></div><p class="key">67 of every 100 films had both numbers known. Those 3,210 released films were used for the money analysis.</p></div>
+</div></div></section>
+
+<style>
+.bars{display:grid;gap:12px;margin-top:18px}
+.bars div{display:grid;grid-template-columns:104px minmax(0,1fr) 56px;gap:12px;align-items:center}
+.bars i{display:block;height:26px;background:var(--cyan);border-radius:0 4px 4px 0}
+.bars b{font-variant-numeric:tabular-nums}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:30px 48px;margin-top:48px}
+.facts .n{font-size:58px;color:var(--cyan)}
+</style>
+<section class="band velvet"><div class="in">
+<h2>Big budgets earn more, but small films multiply their money</h2>
+<p>Budget is the strongest clue about revenue that exists before release, with a correlation of 0.67. Return on each dollar is another story.</p>
+<div class="cols">
+<div><h3>Typical revenue for each $1 of budget</h3><div class="bars" id="tiers"></div><p class="small">Median by budget size. Small films that flopped often have no recorded revenue, so their figure is flattering.</p></div>
+<div><h3>Typical revenue by genre</h3><div class="bars" id="genres"></div><p class="small">Median worldwide revenue, five highest genres. A film can belong to several genres.</p></div>
+</div>
+<div class="facts">
+<div><div class="n">$91–112M</div><p>Median revenue for films released in June, July or December. January and September films reach only $28–37M.</p></div>
+<div><div class="n">8%</div><p>Share of $100M+ films that earned less than their budget. For $5–50M films it is 28%.</p></div>
+<div><div class="n">2.9×</div><p>Horror's median return, among the best of any genre, although it has the lowest ratings at 5.9.</p></div>
+</div></div></section>
+
+<style>
+.film{margin-top:34px;background:#12010a;padding:30px 10px;position:relative;display:grid;grid-template-columns:3fr 1fr;gap:8px}
+.film::before,.film::after{content:"";position:absolute;left:0;right:0;height:12px;background:repeating-linear-gradient(90deg,#0000 0 9px,#fff8f0 9px 23px,#0000 23px 32px)}
+.film::before{top:9px}.film::after{bottom:9px}
+.film div{background:var(--screen);color:var(--ink);padding:20px 16px;border-radius:3px}.film div+div{background:var(--cyan)}
+@media(max-width:640px){.film{grid-template-columns:3fr 2fr}}
+ul{margin:12px 0 0;padding-left:20px;max-width:62ch}li{margin:7px 0}
+</style>
+<section class="band"><div class="in">
+<h2>The model learns from the past and is tested on the future</h2>
+<p>I split the films by time, not at random. That is how a real prediction works: you only know the films that came before.</p>
+<div class="film"><div><h3>Learn</h3><p>Films up to 2012, about 2,700 per model</p></div><div><h3>Test</h3><p>2013 to 2016, about 500</p></div></div>
+<div class="cols">
+<div><h3>What the models can see</h3><ul><li>Budget, runtime and release date</li><li>Genres, language and country</li><li>Director, writer and top three actors</li><li>Production companies</li></ul></div>
+<div><h3>What I hid from them</h3><ul><li>Revenue and rating, which are the answers</li><li>Vote count and popularity, which only exist after release</li></ul><p style="margin-top:12px">Including these would be cheating: the model would look excellent and be useless for a new film.</p></div>
+</div></div></section>
+
+<style>
+.score .n{font-size:clamp(84px,13vw,136px);color:var(--velvet);line-height:.95}
+.score .bars i{background:var(--velvet)}.score .bars div{grid-template-columns:138px minmax(0,1fr)}
+.score h4{margin:26px 0 0;font-size:17px}
+</style>
+<section class="band light"><div class="in">
+<h2>Audience taste was easier to predict than money</h2>
+<p>The score is ROC-AUC on the test films. Give the model one success and one failure: this is how often it ranks the success higher. Guessing scores 0.50.</p>
+<div class="cols score">
+<div><div class="n">0.78</div><h3>Audience model</h3><h4>What influenced it most</h4><div class="bars" id="aud"></div></div>
+<div><div class="n">0.69</div><h3>Commercial model</h3><h4>What influenced it most</h4><div class="bars" id="com"></div></div>
+</div>
+<p class="small">Bars show average influence on test predictions (mean absolute SHAP), scaled to the top factor in each model. Influence is not proof of cause.</p>
+</div></section>
+
+<section class="band deep"><div class="in">
+<h2>What the project cannot tell you</h2>
+<div class="cols">
+<div><h3>Revenue is not profit</h3><p>Cinemas keep part of ticket sales and marketing costs are not in the data, so a "hit" here may still have lost money.</p></div>
+<div><h3>Hits stay hard to call</h3><p>The commercial model is right 64% of the time. Always answering "hit" would be right 62% of the time. Its value is in ranking films, not in certain answers.</p></div>
+<div><h3>It misses many favorites</h3><p>The audience model finds about 35% of highly rated films. When it does pick one, it is right 61% of the time.</p></div>
+<div><h3>Its world ends in 2016</h3><p>The films come from before streaming changed the industry, so today's market may behave differently.</p></div>
+</div></div></section>
+
+<style>
+footer .cols{margin-top:0;align-items:end}footer p{margin-top:12px}
+.mail{display:inline-block;font:800 clamp(26px,4vw,38px)/1.2 "Big Shoulders Display",Impact,sans-serif;overflow-wrap:anywhere}
+button{display:block;min-height:46px;margin-top:14px;padding:10px 20px;border:0;border-radius:6px;font:600 16px Figtree,system-ui,sans-serif;background:var(--cyan);color:var(--ink);cursor:pointer}
+</style>
+<footer class="band velvet"><div class="in"><div class="cols">
+<div><h2>From raw files to a working app</h2><p>The project ends in a local web app: enter a film's details and it returns both predictions, with the factors behind each one.</p><p>Built with Python, pandas, NumPy, Matplotlib, CatBoost, HTML, CSS and JavaScript.</p></div>
+<div><h3>Ahmed Riad Mohamed</h3><p>Artificial Intelligence student, University of Mosul</p><p><a class="mail" href="mailto:notemr736@gmail.com">notemr736@gmail.com</a></p><button id="copy" type="button">Copy email</button><p><a href="https://github.com/notemr736-cell">GitHub profile</a></p></div>
+</div></div></footer>
+
+<script>{
+const $=i=>document.getElementById(i);
+for(const s of[0,1]){let d='';for(let i=0;i<5;i++){const x=s?800-(i+1)*30:i*30;d+=`<path d="M${x} 0H${x+31}V${330-i*5}Q${x+15} ${342-i*5} ${x} ${330-i*5}Z" fill="url(#c)"/>`}$(s?'dr':'dl').innerHTML=d}
+let s='';[[318,46,'#6b0b1d'],[352,58,'#1f0208']].forEach(([y,w,f],r)=>{for(let x=-20-r*22;x<800;x+=w+8)s+=`<path d="M${x} 400V${y+14}Q${x} ${y} ${x+14} ${y}H${x+w-14}Q${x+w} ${y} ${x+w} ${y+14}V400Z" fill="${f}"/>`});
+$('seats').innerHTML=s;
+$('house').innerHTML=Array.from({length:100},(_,i)=>`<i${i<67?' class="k"':''}></i>`).join('');
+const bars=(id,rows,f)=>{const m=Math.max(...rows.map(r=>r[1]));$(id).innerHTML=rows.map(([n,v])=>`<div><span>${n}</span><i style="width:${v/m*100}%"></i>${f?`<b>${f(v)}</b>`:''}</div>`).join('')};
+bars('tiers',[['Under $5M',4.9],['$5–20M',2.3],['$20–50M',2.0],['$50–100M',2.0],['Over $100M',2.8]],v=>'$'+v.toFixed(1));
+bars('genres',[['Animation',197],['Adventure',129],['Fantasy',128],['Family',128],['Action',89]],v=>'$'+v+'M');
+bars('aud',[['Runtime',.490],['Being a drama',.427],['Director',.374],['Budget',.271]]);
+bars('com',[['Lead company',.240],['Budget',.205],['Director',.174],['Lead actor',.155]]);
+const ids=['budget','revenue','rating'];
+const draw=()=>{const[b,r,t]=ids.map(i=>+$(i).value);
+$('ob').textContent='$'+b+'M';$('or').textContent='$'+r+'M';$('ot').textContent=t.toFixed(1);
+const k='q'+(r>2*b?1:0)+(t>=7?1:0);for(const q of['q00','q01','q10','q11'])$(q).classList.toggle('on',q===k)};
+const hot=window.claude?.hot;
+ids.forEach(i=>$(i).addEventListener('input',()=>{draw();hot?.snapshot?.(()=>ids.map(j=>$(j).value))}));
+const start=v=>{if(Array.isArray(v))v.forEach((x,i)=>{if(ids[i])$(ids[i]).value=x});draw()};
+hot?.ready?hot.ready(start):start(hot?.data);
+$('copy').addEventListener('click',async e=>{const b=e.currentTarget;try{await navigator.clipboard.writeText('notemr736@gmail.com');b.textContent='Copied'}catch{b.textContent='Select the address above to copy'}setTimeout(()=>b.textContent='Copy email',2000)});
+}</script>
+</body></html>
